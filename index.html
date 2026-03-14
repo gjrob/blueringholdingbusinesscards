@@ -19,6 +19,8 @@
   --border:  rgba(0,200,255,0.18);
   --font-h:  'Cormorant Garamond', serif;
   --font-m:  'DM Mono', monospace;
+  --card-scale: 1;
+  --card-display-h: 308px;
 }
 
 body {
@@ -44,16 +46,25 @@ h2 {
   margin-bottom: 16px;
 }
 
+/* ── Scale wrapper — compensates for transform scale not affecting flow ── */
+.card-scale-wrap {
+  height: var(--card-display-h);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
 /* ── Card wrapper ── */
 .card-wrap {
   perspective: 1200px;
   cursor: pointer;
+  transform: scale(var(--card-scale));
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  flex-shrink: 0;
 }
 
 .card-scene {
-  width: 3.5in;
-  height: 2in;
-  /* at 96dpi — 336 × 192px */
   width: 540px;
   height: 308px;
   position: relative;
@@ -61,7 +72,8 @@ h2 {
   transition: transform .7s cubic-bezier(.4,0,.2,1);
 }
 
-.card-wrap:hover .card-scene {
+.card-wrap:hover .card-scene,
+.card-wrap.flipped .card-scene {
   transform: rotateY(180deg);
 }
 
@@ -384,120 +396,69 @@ h2 {
 .sf .front { position: relative; width: 100%; height: 100%; backface-visibility: visible; transform: none; }
 .sf .back  { position: relative; width: 100%; height: 100%; backface-visibility: visible; transform: none; }
 
+/* ── Static card scale wrapper ── */
+.sf-wrap {
+  height: var(--card-display-h);
+  overflow: hidden;
+  transform-origin: top left;
+}
+
+.sf-wrap .static-card.sf {
+  transform: scale(var(--card-scale));
+  transform-origin: top left;
+}
+
+/* ── Responsive ── */
+@media (max-width: 639px) {
+  body {
+    padding: 24px 20px;
+    gap: 32px;
+  }
+
+  /* Stack static previews vertically */
+  .static-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* Center the sf-wrap horizontally since transform-origin is top left */
+  .sf-wrap {
+    align-self: center;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  body {
+    padding: 32px 24px;
+    gap: 40px;
+  }
+}
+
 @media print {
   body { background: white; }
-  .card-wrap, h2, .print-note, .static-label { display: none; }
+  .card-scale-wrap, h2, .print-note, .static-label { display: none; }
   .static-row { gap: 0; }
-  .sf { width: 3.5in; height: 2in; page-break-after: always; }
+  .sf-wrap { height: 2in; }
+  .sf { width: 3.5in; height: 2in; transform: none !important; page-break-after: always; }
 }
 </style>
 </head>
 <body>
 
-<h2>Hover to flip &nbsp;·&nbsp; Scroll down for static front + back</h2>
+<h2>Tap or hover to flip &nbsp;·&nbsp; Scroll down for static front + back</h2>
 
 <!-- ── Interactive flip card ── -->
-<div class="card-wrap">
-  <div class="card-scene">
+<div class="card-scale-wrap">
+  <div class="card-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="card-scene">
 
-    <!-- FRONT -->
-    <div class="face front">
-      <div class="front-left">
-        <div class="logo-lockup">
-          <!-- Ring SVG mark -->
-          <svg class="logo-ring" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="14" cy="14" r="12" stroke="#00c8ff" stroke-width="1.2" opacity=".9"/>
-            <circle cx="14" cy="14" r="7" stroke="#00c8ff" stroke-width=".8" opacity=".5"/>
-            <circle cx="14" cy="14" r="2.5" fill="#00c8ff" opacity=".7"/>
-            <line x1="14" y1="2" x2="14" y2="6" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
-            <line x1="14" y1="22" x2="14" y2="26" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
-            <line x1="2" y1="14" x2="6" y2="14" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
-            <line x1="22" y1="14" x2="26" y2="14" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
-          </svg>
-          <div class="logo-name">Blu<span>Ring</span> Holdings</div>
-          <div class="logo-sub">LLC &nbsp;·&nbsp; Wilmington, NC</div>
-        </div>
-        <div class="person-block">
-          <div class="person-name">Garlan Robinson</div>
-          <div class="person-title">Founder &nbsp;·&nbsp;Event Driven System Architect </div>
-        </div>
-      </div>
-
-      <div class="front-right">
-        <!-- Gothic arch bg -->
-        <svg class="arch-bg" viewBox="0 0 270 308" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <path d="M135 20 Q200 20 200 100 L200 260 Q200 280 135 290 Q70 280 70 260 L70 100 Q70 20 135 20Z" stroke="#00c8ff" stroke-width=".8" fill="none"/>
-          <path d="M135 50 Q185 50 185 115 L185 250 Q185 268 135 276 Q85 268 85 250 L85 115 Q85 50 135 50Z" stroke="#00c8ff" stroke-width=".5" fill="none"/>
-          <path d="M135 80 Q170 80 170 130 L170 240 Q170 255 135 262 Q100 255 100 240 L100 130 Q100 80 135 80Z" stroke="#00c8ff" stroke-width=".4" fill="none"/>
-          <!-- cross hairs -->
-          <line x1="135" y1="0" x2="135" y2="308" stroke="#00c8ff" stroke-width=".3" opacity=".3"/>
-          <line x1="0" y1="154" x2="270" y2="154" stroke="#00c8ff" stroke-width=".3" opacity=".3"/>
-        </svg>
-
-        <!-- Rotating cube -->
-        <div class="cube-wrap">
-          <div class="cube">
-            <div class="cube-face front-f"></div>
-            <div class="cube-face back-f"></div>
-            <div class="cube-face left-f"></div>
-            <div class="cube-face right-f"></div>
-            <div class="cube-face top-f"></div>
-            <div class="cube-face bottom-f"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BACK -->
-    <div class="face back">
-      <div class="back-header">
-        <div class="back-co">BluRing Holdings LLC</div>
-        <div class="back-tagline">Building <em>Wilmington's</em><br>digital infrastructure.</div>
-      </div>
-
-      <div class="contact-grid">
-        <div class="contact-item">
-          <div class="contact-label">Email</div>
-          <div class="contact-value">garlan@blueringholdings.com</div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-label">Web</div>
-          <div class="contact-value">blueringholdings.com</div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-label">Live Platform</div>
-          <div class="contact-value">live.bluetubetv.live</div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-label">LinkedIn</div>
-          <div class="contact-value">www.linkedin.com/in/garlan-robinson-69494418</div>
-        </div>
-      </div>
-
-      <div class="ventures">
-        <div class="venture-tag active">BlueTubeTV</div>
-        <div class="venture-tag active">Web Agency</div>
-        <div class="venture-tag">Coastal Works</div>
-        <div class="venture-tag">CoastalWorks.company</div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<div class="print-note">↑ Hover to flip &nbsp;·&nbsp; Standard 3.5 × 2 in business card dimensions</div>
-
-<!-- ── Static print preview ── -->
-<h2 style="margin-top:16px">Static preview — front &amp; back</h2>
-
-<div class="static-row">
-  <div>
-    <div class="static-label">Front</div>
-    <div class="static-card sf">
-      <div class="face front" style="position:relative;backface-visibility:visible;transform:none;width:100%;height:100%">
+      <!-- FRONT -->
+      <div class="face front">
         <div class="front-left">
           <div class="logo-lockup">
-            <svg class="logo-ring" viewBox="0 0 28 28" fill="none">
+            <!-- Ring SVG mark -->
+            <svg class="logo-ring" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="14" cy="14" r="12" stroke="#00c8ff" stroke-width="1.2" opacity=".9"/>
               <circle cx="14" cy="14" r="7" stroke="#00c8ff" stroke-width=".8" opacity=".5"/>
               <circle cx="14" cy="14" r="2.5" fill="#00c8ff" opacity=".7"/>
@@ -511,17 +472,22 @@ h2 {
           </div>
           <div class="person-block">
             <div class="person-name">Garlan Robinson</div>
-            <div class="person-title">Founder &nbsp;·&nbsp; Solo Operator</div>
+            <div class="person-title">Founder &nbsp;·&nbsp;Event Driven System Architect </div>
           </div>
         </div>
+
         <div class="front-right">
-          <svg class="arch-bg" viewBox="0 0 270 308" preserveAspectRatio="xMidYMid slice">
+          <!-- Gothic arch bg -->
+          <svg class="arch-bg" viewBox="0 0 270 308" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
             <path d="M135 20 Q200 20 200 100 L200 260 Q200 280 135 290 Q70 280 70 260 L70 100 Q70 20 135 20Z" stroke="#00c8ff" stroke-width=".8" fill="none"/>
             <path d="M135 50 Q185 50 185 115 L185 250 Q185 268 135 276 Q85 268 85 250 L85 115 Q85 50 135 50Z" stroke="#00c8ff" stroke-width=".5" fill="none"/>
             <path d="M135 80 Q170 80 170 130 L170 240 Q170 255 135 262 Q100 255 100 240 L100 130 Q100 80 135 80Z" stroke="#00c8ff" stroke-width=".4" fill="none"/>
+            <!-- cross hairs -->
             <line x1="135" y1="0" x2="135" y2="308" stroke="#00c8ff" stroke-width=".3" opacity=".3"/>
             <line x1="0" y1="154" x2="270" y2="154" stroke="#00c8ff" stroke-width=".3" opacity=".3"/>
           </svg>
+
+          <!-- Rotating cube -->
           <div class="cube-wrap">
             <div class="cube">
               <div class="cube-face front-f"></div>
@@ -534,17 +500,14 @@ h2 {
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div>
-    <div class="static-label">Back</div>
-    <div class="static-card sf">
-      <div class="face back" style="position:relative;backface-visibility:visible;transform:none;width:100%;height:100%">
+      <!-- BACK -->
+      <div class="face back">
         <div class="back-header">
           <div class="back-co">BluRing Holdings LLC</div>
           <div class="back-tagline">Building <em>Wilmington's</em><br>digital infrastructure.</div>
         </div>
+
         <div class="contact-grid">
           <div class="contact-item">
             <div class="contact-label">Email</div>
@@ -560,18 +523,133 @@ h2 {
           </div>
           <div class="contact-item">
             <div class="contact-label">LinkedIn</div>
-            <div class="contact-value">linkedin.com/in/garlanrobinson</div>
+            <div class="contact-value">www.linkedin.com/in/garlan-robinson-69494418</div>
           </div>
         </div>
+
         <div class="ventures">
           <div class="venture-tag active">BlueTubeTV</div>
           <div class="venture-tag active">Web Agency</div>
           <div class="venture-tag">Coastal Works</div>
+          <div class="venture-tag">CoastalWorks.company</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="print-note">↑ Tap or hover to flip &nbsp;·&nbsp; Standard 3.5 × 2 in business card dimensions</div>
+
+<!-- ── Static print preview ── -->
+<h2 style="margin-top:16px">Static preview — front &amp; back</h2>
+
+<div class="static-row">
+  <div>
+    <div class="static-label">Front</div>
+    <div class="sf-wrap">
+      <div class="static-card sf">
+        <div class="face front" style="position:relative;backface-visibility:visible;transform:none;width:100%;height:100%">
+          <div class="front-left">
+            <div class="logo-lockup">
+              <svg class="logo-ring" viewBox="0 0 28 28" fill="none">
+                <circle cx="14" cy="14" r="12" stroke="#00c8ff" stroke-width="1.2" opacity=".9"/>
+                <circle cx="14" cy="14" r="7" stroke="#00c8ff" stroke-width=".8" opacity=".5"/>
+                <circle cx="14" cy="14" r="2.5" fill="#00c8ff" opacity=".7"/>
+                <line x1="14" y1="2" x2="14" y2="6" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
+                <line x1="14" y1="22" x2="14" y2="26" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
+                <line x1="2" y1="14" x2="6" y2="14" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
+                <line x1="22" y1="14" x2="26" y2="14" stroke="#00c8ff" stroke-width=".8" opacity=".4"/>
+              </svg>
+              <div class="logo-name">Blu<span>Ring</span> Holdings</div>
+              <div class="logo-sub">LLC &nbsp;·&nbsp; Wilmington, NC</div>
+            </div>
+            <div class="person-block">
+              <div class="person-name">Garlan Robinson</div>
+              <div class="person-title">Founder &nbsp;·&nbsp; Solo Operator</div>
+            </div>
+          </div>
+          <div class="front-right">
+            <svg class="arch-bg" viewBox="0 0 270 308" preserveAspectRatio="xMidYMid slice">
+              <path d="M135 20 Q200 20 200 100 L200 260 Q200 280 135 290 Q70 280 70 260 L70 100 Q70 20 135 20Z" stroke="#00c8ff" stroke-width=".8" fill="none"/>
+              <path d="M135 50 Q185 50 185 115 L185 250 Q185 268 135 276 Q85 268 85 250 L85 115 Q85 50 135 50Z" stroke="#00c8ff" stroke-width=".5" fill="none"/>
+              <path d="M135 80 Q170 80 170 130 L170 240 Q170 255 135 262 Q100 255 100 240 L100 130 Q100 80 135 80Z" stroke="#00c8ff" stroke-width=".4" fill="none"/>
+              <line x1="135" y1="0" x2="135" y2="308" stroke="#00c8ff" stroke-width=".3" opacity=".3"/>
+              <line x1="0" y1="154" x2="270" y2="154" stroke="#00c8ff" stroke-width=".3" opacity=".3"/>
+            </svg>
+            <div class="cube-wrap">
+              <div class="cube">
+                <div class="cube-face front-f"></div>
+                <div class="cube-face back-f"></div>
+                <div class="cube-face left-f"></div>
+                <div class="cube-face right-f"></div>
+                <div class="cube-face top-f"></div>
+                <div class="cube-face bottom-f"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="static-label">Back</div>
+    <div class="sf-wrap">
+      <div class="static-card sf">
+        <div class="face back" style="position:relative;backface-visibility:visible;transform:none;width:100%;height:100%">
+          <div class="back-header">
+            <div class="back-co">BluRing Holdings LLC</div>
+            <div class="back-tagline">Building <em>Wilmington's</em><br>digital infrastructure.</div>
+          </div>
+          <div class="contact-grid">
+            <div class="contact-item">
+              <div class="contact-label">Email</div>
+              <div class="contact-value">garlan@blueringholdings.com</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-label">Web</div>
+              <div class="contact-value">blueringholdings.com</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-label">Live Platform</div>
+              <div class="contact-value">live.bluetubetv.live</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-label">LinkedIn</div>
+              <div class="contact-value">linkedin.com/in/garlanrobinson</div>
+            </div>
+          </div>
+          <div class="ventures">
+            <div class="venture-tag active">BlueTubeTV</div>
+            <div class="venture-tag active">Web Agency</div>
+            <div class="venture-tag">Coastal Works</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  function updateScale() {
+    var vw = window.innerWidth;
+    var scale;
+    if (vw < 640) {
+      scale = (vw - 40) / 540;
+    } else if (vw < 1024) {
+      scale = Math.min(1, 480 / 540);
+    } else {
+      scale = 1;
+    }
+    scale = Math.min(1, Math.max(0.3, scale));
+    var displayH = Math.round(308 * scale) + 'px';
+    document.documentElement.style.setProperty('--card-scale', scale.toFixed(4));
+    document.documentElement.style.setProperty('--card-display-h', displayH);
+  }
+  updateScale();
+  window.addEventListener('resize', updateScale);
+</script>
 
 </body>
 </html>
